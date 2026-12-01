@@ -40,4 +40,14 @@ class MusicasViewSet(viewsets.ModelViewSet):
     ]
 
 
-  
+    @action(detail=True, methods=["post"])
+    def reproduzir(self, request, pk=None):
+        musica = self.get_object()
+
+        Musica.objects.filter(pk=musica.pk).update(
+            reproducoes=F("reproducoes") + 1
+        )
+
+        musica.refresh_from_db(fields=["reproducoes"])
+
+        return Response({"reproducoes": musica.reproducoes})
