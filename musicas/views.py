@@ -11,4 +11,33 @@ class MusicasViewSet(viewsets.ModelViewSet):
     queryset = Musica.objects.all()
     serializer_class = MusicaSerializer
     
-    
+    filterset_fields = {
+        "titulo": ["exact", "icontains"],
+        "artista": ["exact", "icontains"],
+        "album": ["exact", "icontains"],
+        "genero": ["exact", "iexact"],
+        "ativa": ["exact"],
+        "duracao_seg": ["exact", "gte", "lte"],
+        "reproducoes": ["exact", "gte", "lte"],
+        "lancamento": ["exact", "gte", "lte", "year"],
+    }
+
+    search_fields = [
+        "titulo",
+        "artista",
+        "album",
+        "genero",
+    ]
+
+    ordering_fields = [
+        "id",
+        "titulo",
+        "artista",
+        "duracao_seg",
+        "reproducoes",
+        "lancamento",
+        "criado_em",
+    ]
+
+
+  
