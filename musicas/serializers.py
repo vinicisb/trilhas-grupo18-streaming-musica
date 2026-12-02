@@ -2,6 +2,7 @@
 from .models import Musica
 
 
+# Serializer principal das músicas da API
 class MusicaSerializer(serializers.ModelSerializer):
     class Meta:
         model = Musica
