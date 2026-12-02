@@ -31,9 +31,17 @@ class MusicaSerializer(serializers.ModelSerializer):
             )
         return titulo_limpo
 
-    def validate_duracao_seg(self, value: int) -> int:
-        if value is None or value < 10 or value > 3600:
+def validate_duracao_seg(self, value: int) -> int:
+        try:
+            duracao = int(value)
+        except (TypeError, ValueError):
             raise serializers.ValidationError(
                 "A duração da música deve ficar entre 10 e 3600 segundos."
             )
-        return value
+
+        if duracao < 10 or duracao > 3600:
+            raise serializers.ValidationError(
+                "A duração da música deve ficar entre 10 e 3600 segundos."
+            )
+
+        return duracao
