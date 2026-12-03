@@ -1,16 +1,26 @@
-from django.shortcuts import render
+from django.db.models import F, Sum
 from rest_framework import viewsets
-from .models import Musica
+from rest_framework.decorators import action, api_view
 from rest_framework.response import Response
-from django.db.models import F
-from rest_framework.decorators import action
+from .models import Musica
 from .serializers import MusicaSerializer
+
+
+@api_view(["GET"])
+def resumo_catalogo(request):
+    total_musicas = Musica.objects.count()
+    total_reproducoes = Musica.objects.aggregate(total=Sum("reproducoes"))["total"] or 0
+
+    return Response({
+        "total_musicas": total_musicas,
+        "total_reproducoes": total_reproducoes,
+    })
 
 
 class MusicasViewSet(viewsets.ModelViewSet):
     queryset = Musica.objects.all()
     serializer_class = MusicaSerializer
-    
+
     filterset_fields = {
         "titulo": ["exact", "icontains"],
         "artista": ["exact", "icontains"],
@@ -38,7 +48,6 @@ class MusicasViewSet(viewsets.ModelViewSet):
         "lancamento",
         "criado_em",
     ]
-
 
     @action(detail=True, methods=["post"])
     def reproduzir(self, request, pk=None):

@@ -1,10 +1,11 @@
-from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from .views import MusicasViewSet
-
+from .views import MusicasViewSet, resumo_catalogo
 
 router = DefaultRouter()
-router.register("musicas", MusicasViewSet, basename='musicas')
+router.register("musicas", MusicasViewSet, basename="musicas")
 
-urlpatterns = router.urls
+urlpatterns = [
+    path("musicas/resumo/", resumo_catalogo, name="musicas-resumo"),
+    path("", include(router.urls)),
+]
