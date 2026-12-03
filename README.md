@@ -10,8 +10,8 @@ API REST desenvolvida em **Django** e **Django REST Framework** para o Projeto F
 | :--- | :--- | :--- |
 | Vinicius Bastos Amaral | Líder, Arquitetura de Rotas & Rota Auxiliar |` @vinicisb `|
 | Lucas Silva Costa| Modelagem de Banco de Dados & Django Admin | `@eng-costa` |
-| Edson Moreira Lima Junior] | Serializers & Validações de Negócio | `@emoreiralimajunior-ai` |
-| Antônimo Henrique Pacheco Costa] | Views, Filtros, Paginação & Ação Extra | `@henriquef10` |
+| Edson Moreira Lima Junior | Serializers & Validações de Negócio | `@emoreiralimajunior-ai` |
+| Antônimo Henrique Pacheco Costa | Views, Filtros, Paginação & Ação Extra | `@henriquef10` |
 | Luana Beatriz Soares e Soares | QA, Testes & Documentação | ` @luabeatriz234com-bit`|
 
 ---
@@ -32,7 +32,7 @@ Siga os passos abaixo para executar a API na sua máquina:
 
 ```bash
 # 1. Clone o repositório
-git clone [https://github.com/vinicisb/trilhas-grupo18-streaming-musica.git](https://github.com/vinicisb/trilhas-grupo18-streaming-musica.git)
+git clone https://github.com/vinicisb/trilhas-grupo18-streaming-musica.git
 cd trilhas-grupo18-streaming-musica.git
 
 # 2. Crie e ative o ambiente virtual (venv)
