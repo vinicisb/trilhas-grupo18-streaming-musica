@@ -9,9 +9,9 @@ API REST desenvolvida em **Django** e **Django REST Framework** para o Projeto F
 | Nome Completo | Papel no Projeto | GitHub |
 | :--- | :--- | :--- |
 | Vinicius Bastos Amaral | Líder, Arquitetura de Rotas & Rota Auxiliar |` @vinicisb `|
-| Lucas [Sobrenome] | Modelagem de Banco de Dados & Django Admin | `@user-lucas` |
-| Edson [Sobrenome] | Serializers & Validações de Negócio | `@user-edson` |
-| Henrique [Sobrenome] | Views, Filtros, Paginação & Ação Extra | `@user-henrique` |
+| Lucas Silva Costa| Modelagem de Banco de Dados & Django Admin | `@eng-costa` |
+| Edson Moreira Lima Junior] | Serializers & Validações de Negócio | `@emoreiralimajunior-ai` |
+| Antônimo Henrique Pacheco Costa] | Views, Filtros, Paginação & Ação Extra | `@henriquef10` |
 | Luana Beatriz Soares e Soares | QA, Testes & Documentação | ` @luabeatriz234com-bit`|
 
 ---
