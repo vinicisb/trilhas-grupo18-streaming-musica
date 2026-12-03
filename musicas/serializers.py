@@ -32,7 +32,7 @@ class MusicaSerializer(serializers.ModelSerializer):
             )
         return titulo_limpo
 
-def validate_duracao_seg(self, value: int) -> int:
+    def validate_duracao_seg(self, value: int) -> int:
         try:
             duracao = int(value)
         except (TypeError, ValueError):
