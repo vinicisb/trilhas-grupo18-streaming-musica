@@ -25,3 +25,7 @@ class MusicaAdmin(admin.ModelAdmin):
 
     # Mantem a mesma ordenacao na tela do admin
     ordering = ("-id",)
+
+    # Exibe a data de criacao como somente leitura e limita itens por pagina
+    readonly_fields = ("criado_em",)
+    list_per_page = 25
