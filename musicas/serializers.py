@@ -1,5 +1,5 @@
 ﻿from rest_framework import serializers
-from .models import Artista, Album, Musica
+from .models import Artista, Album, Musica, Playlist
 
 
 # Serializer de Artista: mostra os dados do cantor/banda e quantos álbuns ele tem
@@ -134,3 +134,41 @@ class MusicaSerializer(serializers.ModelSerializer):
             )
 
         return duracao
+
+
+# Serializer de Playlist: exibe as músicas completas na leitura e recebe IDs na escrita
+class PlaylistSerializer(serializers.ModelSerializer):
+    musicas = MusicaSerializer(many=True, read_only=True)
+    musicas_ids = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Musica.objects.all(),
+        source="musicas",
+        write_only=True,
+        required=False,
+    )
+    total_musicas = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Playlist
+        fields = [
+            "id",
+            "nome",
+            "descricao",
+            "publica",
+            "criada_em",
+            "musicas",
+            "musicas_ids",
+            "total_musicas",
+        ]
+        read_only_fields = ["id", "criada_em", "musicas", "total_musicas"]
+
+    def get_total_musicas(self, obj: Playlist) -> int:
+        return obj.musicas.count()
+
+    def validate_nome(self, value: str) -> str:
+        nome_limpo = (value or "").strip()
+        if not nome_limpo:
+            raise serializers.ValidationError(
+                "O nome da playlist não pode ser vazio nem conter apenas espaços em branco."
+            )
+        return nome_limpo
