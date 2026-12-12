@@ -70,20 +70,16 @@ class Album(models.Model):
 
 
 class Musica(models.Model):
-    # Campos de texto
+    # Campos de texto e relacionamento com Album
     titulo = models.CharField(
         max_length=150,
         help_text="Nome da musica",
     )
-    artista = models.CharField(
-        max_length=120,
-        help_text="Nome do artista ou banda",
-    )
-    album = models.CharField(
-        max_length=150,
-        blank=True,
-        default="",
-        help_text="Nome do album (opcional)",
+    album = models.ForeignKey(
+        Album,
+        on_delete=models.PROTECT,
+        related_name="musicas",
+        help_text="Album ao qual a musica pertence",
     )
     genero = models.CharField(
         max_length=80,
@@ -126,7 +122,7 @@ class Musica(models.Model):
 
     def __str__(self):
         # Define como cada musica aparece no Django Admin e no shell/logs
-        return f"{self.titulo} - {self.artista}"
+        return f"{self.titulo} - {self.album.artista.nome}"
 
 
 class Playlist(models.Model):
