@@ -1,5 +1,79 @@
 ﻿from rest_framework import serializers
-from .models import Musica
+from .models import Artista, Album, Musica
+
+
+# Serializer de Artista: mostra os dados do cantor/banda e quantos álbuns ele tem
+class ArtistaSerializer(serializers.ModelSerializer):
+    total_albuns = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Artista
+        fields = [
+            "id",
+            "nome",
+            "pais",
+            "biografia",
+            "ativo",
+            "total_albuns",
+        ]
+        read_only_fields = ["id", "total_albuns"]
+
+    def get_total_albuns(self, obj: Artista) -> int:
+        return obj.albuns.count()
+
+    def validate_nome(self, value: str) -> str:
+        nome_limpo = (value or "").strip()
+        if not nome_limpo:
+            raise serializers.ValidationError(
+                "O nome do artista não pode ser vazio nem conter apenas espaços em branco."
+            )
+        return nome_limpo
+
+    def validate_pais(self, value: str) -> str:
+        pais_limpo = (value or "").strip()
+        if not pais_limpo:
+            raise serializers.ValidationError(
+                "O país de origem do artista não pode ser vazio."
+            )
+        return pais_limpo
+
+
+# Serializer de Album: liga o álbum ao artista e calcula o total de músicas
+class AlbumSerializer(serializers.ModelSerializer):
+    artista_nome = serializers.ReadOnlyField(source="artista.nome")
+    total_musicas = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Album
+        fields = [
+            "id",
+            "titulo",
+            "ano_lancamento",
+            "gravadora",
+            "capa_url",
+            "artista",
+            "artista_nome",
+            "total_musicas",
+        ]
+        read_only_fields = ["id", "artista_nome", "total_musicas"]
+
+    def get_total_musicas(self, obj: Album) -> int:
+        return obj.musicas.count()
+
+    def validate_titulo(self, value: str) -> str:
+        titulo_limpo = (value or "").strip()
+        if not titulo_limpo:
+            raise serializers.ValidationError(
+                "O título do álbum não pode ser vazio nem conter apenas espaços em branco."
+            )
+        return titulo_limpo
+
+    def validate_ano_lancamento(self, value: int) -> int:
+        if value < 1900 or value > 2100:
+            raise serializers.ValidationError(
+                "O ano de lançamento do álbum deve estar entre 1900 e 2100."
+            )
+        return value
 
 
 # Serializer principal das músicas da API
