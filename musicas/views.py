@@ -23,8 +23,7 @@ class MusicasViewSet(viewsets.ModelViewSet):
 
     filterset_fields = {
         "titulo": ["exact", "icontains"],
-        "artista": ["exact", "icontains"],
-        "album": ["exact", "icontains"],
+        "album": ["exact"],
         "genero": ["exact", "iexact"],
         "ativa": ["exact"],
         "duracao_seg": ["exact", "gte", "lte"],
@@ -34,20 +33,27 @@ class MusicasViewSet(viewsets.ModelViewSet):
 
     search_fields = [
         "titulo",
-        "artista",
-        "album",
+        "album__artista__nome",
+        "album__titulo",
         "genero",
     ]
 
     ordering_fields = [
         "id",
         "titulo",
-        "artista",
         "duracao_seg",
         "reproducoes",
         "lancamento",
         "criado_em",
     ]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.action == "list":
+            artista = self.request.query_params.get("artista", "").strip()
+            if artista:
+                return queryset.filter(album__artista__nome__iexact=artista)
+        return queryset
 
     @action(detail=True, methods=["post"])
     def reproduzir(self, request, pk=None):
@@ -84,7 +90,6 @@ class ArtistaViewSet(viewsets.ModelViewSet):
         "nome",
         "ativo",
         "pais",
-        "criado_em",
     ]
 
 class AlbumViewSet(viewsets.ModelViewSet):
@@ -93,14 +98,14 @@ class AlbumViewSet(viewsets.ModelViewSet):
 
     filterset_fields = {
         "titulo": ["exact", "icontains"],
-        "artista": ["exact", "icontains"],
+        "artista": ["exact"],
         "ano_lancamento": ["exact", "gte", "lte"],
         "gravadora": ["exact", "icontains"],
     }
 
     search_fields = [
         "titulo",
-        "artista",
+        "artista__nome",
         "gravadora",
     ]
 
@@ -110,7 +115,6 @@ class AlbumViewSet(viewsets.ModelViewSet):
         "artista",
         "ano_lancamento",
         "gravadora",
-        "criado_em",
     ]
 
 class PlaylistViewSet(viewsets.ModelViewSet):
@@ -133,5 +137,5 @@ class PlaylistViewSet(viewsets.ModelViewSet):
         "id",
         "nome",
         "publica",
-        "criado_em",
+        "criada_em",
     ]
