@@ -139,6 +139,7 @@ MAILERS = {
 }
 
 REST_FRAMEWORK = {
+    'EXCEPTION_HANDLER': 'config.exceptions.tratar_excecao_api',
     'DEFAULT_FILTER_BACKENDS': [
         'django_filters.rest_framework.DjangoFilterBackend',
         'rest_framework.filters.SearchFilter',
