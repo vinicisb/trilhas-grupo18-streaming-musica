@@ -76,15 +76,19 @@ class AlbumSerializer(serializers.ModelSerializer):
         return value
 
 
-# Serializer principal das músicas da API
+# Serializer principal das músicas da API (atualizado para o relacionamento com Album e Artista)
 class MusicaSerializer(serializers.ModelSerializer):
+    album_titulo = serializers.ReadOnlyField(source="album.titulo")
+    artista_nome = serializers.ReadOnlyField(source="album.artista.nome")
+
     class Meta:
         model = Musica
         fields = [
             "id",
             "titulo",
-            "artista",
             "album",
+            "album_titulo",
+            "artista_nome",
             "genero",
             "duracao_seg",
             "reproducoes",
@@ -94,6 +98,8 @@ class MusicaSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = [
             "id",
+            "album_titulo",
+            "artista_nome",
             "reproducoes",
             "criado_em",
         ]
@@ -105,6 +111,14 @@ class MusicaSerializer(serializers.ModelSerializer):
                 "O título da música não pode ser vazio nem conter apenas espaços em branco."
             )
         return titulo_limpo
+
+    def validate_genero(self, value: str) -> str:
+        genero_limpo = (value or "").strip()
+        if not genero_limpo:
+            raise serializers.ValidationError(
+                "O gênero musical não pode ser vazio nem conter apenas espaços em branco."
+            )
+        return genero_limpo
 
     def validate_duracao_seg(self, value: int) -> int:
         try:
