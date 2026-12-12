@@ -1,6 +1,74 @@
 from django.db import models
 
 
+class Artista(models.Model):
+    nome = models.CharField(
+        max_length=120,
+        unique=True,
+        help_text="Nome do artista ou banda",
+    )
+    pais = models.CharField(
+        max_length=50,
+        help_text="Pais de origem do artista",
+    )
+    biografia = models.TextField(
+        blank=True,
+        default="",
+        help_text="Biografia resumida do artista (opcional)",
+    )
+    ativo = models.BooleanField(
+        default=True,
+        help_text="Indica se o artista esta ativo no catalogo",
+    )
+
+    class Meta:
+        ordering = ["nome"]
+        verbose_name = "Artista"
+        verbose_name_plural = "Artistas"
+
+    def __str__(self):
+        return self.nome
+
+
+class Album(models.Model):
+    titulo = models.CharField(
+        max_length=150,
+        help_text="Titulo do album",
+    )
+    ano_lancamento = models.PositiveIntegerField(
+        help_text="Ano de lancamento do album",
+    )
+    gravadora = models.CharField(
+        max_length=80,
+        help_text="Nome da gravadora",
+    )
+    capa_url = models.URLField(
+        blank=True,
+        default="",
+        help_text="URL da imagem de capa do album (opcional)",
+    )
+    artista = models.ForeignKey(
+        Artista,
+        on_delete=models.PROTECT,
+        related_name="albuns",
+        help_text="Artista principal do album",
+    )
+
+    class Meta:
+        ordering = ["-ano_lancamento", "titulo"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["artista", "titulo"],
+                name="unique_album_por_artista",
+            )
+        ]
+        verbose_name = "Album"
+        verbose_name_plural = "Albuns"
+
+    def __str__(self):
+        return f"{self.titulo} - {self.artista.nome}"
+
+
 class Musica(models.Model):
     # Campos de texto
     titulo = models.CharField(
@@ -59,3 +127,37 @@ class Musica(models.Model):
     def __str__(self):
         # Define como cada musica aparece no Django Admin e no shell/logs
         return f"{self.titulo} - {self.artista}"
+
+
+class Playlist(models.Model):
+    nome = models.CharField(
+        max_length=100,
+        unique=True,
+        help_text="Nome da playlist",
+    )
+    descricao = models.TextField(
+        blank=True,
+        default="",
+        help_text="Descricao da playlist (opcional)",
+    )
+    publica = models.BooleanField(
+        default=True,
+        help_text="Indica se a playlist e publica",
+    )
+    criada_em = models.DateTimeField(
+        auto_now_add=True,
+    )
+    musicas = models.ManyToManyField(
+        Musica,
+        related_name="playlists",
+        blank=True,
+        help_text="Musicas adicionadas na playlist",
+    )
+
+    class Meta:
+        ordering = ["-id"]
+        verbose_name = "Playlist"
+        verbose_name_plural = "Playlists"
+
+    def __str__(self):
+        return self.nome
