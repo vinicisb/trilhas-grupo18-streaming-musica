@@ -8,11 +8,17 @@ from .serializers import MusicaSerializer, ArtistaSerializer, AlbumSerializer, P
 
 @api_view(["GET"])
 def resumo_catalogo(request):
+    total_artistas = Artista.objects.count()
+    total_albuns = Album.objects.count()
     total_musicas = Musica.objects.count()
+    total_playlists = Playlist.objects.count()
     total_reproducoes = Musica.objects.aggregate(total=Sum("reproducoes"))["total"] or 0
 
     return Response({
+        "total_artistas": total_artistas,
+        "total_albuns": total_albuns,
         "total_musicas": total_musicas,
+        "total_playlists": total_playlists,
         "total_reproducoes": total_reproducoes,
     })
 
@@ -24,6 +30,7 @@ class MusicasViewSet(viewsets.ModelViewSet):
     filterset_fields = {
         "titulo": ["exact", "icontains"],
         "album": ["exact"],
+        "album__artista": ["exact"],
         "genero": ["exact", "iexact"],
         "ativa": ["exact"],
         "duracao_seg": ["exact", "gte", "lte"],
@@ -41,6 +48,8 @@ class MusicasViewSet(viewsets.ModelViewSet):
     ordering_fields = [
         "id",
         "titulo",
+        "album__titulo",
+        "album__artista__nome",
         "duracao_seg",
         "reproducoes",
         "lancamento",
