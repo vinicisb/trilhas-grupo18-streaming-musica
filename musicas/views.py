@@ -1,3 +1,5 @@
+from django import forms
+from django_filters import rest_framework as filters
 from django.db.models import F, Sum
 from rest_framework import viewsets
 from rest_framework.decorators import action, api_view
@@ -22,21 +24,33 @@ def resumo_catalogo(request):
         "total_reproducoes": total_reproducoes,
     })
 
+class AnoFilter(filters.Filter):
+    field_class = forms.IntegerField
+
+class MusicaFilter(filters.FilterSet):
+    lancamento__year = AnoFilter(
+        field_name="lancamento", lookup_expr="year",
+        min_value=1, max_value=9999,
+    )
+
+    class Meta:
+        model = Musica
+        fields = {
+            "titulo": ["exact", "icontains"],
+            "album": ["exact"],
+            "album__artista": ["exact"],
+            "genero": ["exact", "iexact"],
+            "ativa": ["exact"],
+            "duracao_seg": ["exact", "gte", "lte"],
+            "reproducoes": ["exact", "gte", "lte"],
+            "lancamento": ["exact", "gte", "lte"],
+        }
 
 class MusicasViewSet(viewsets.ModelViewSet):
     queryset = Musica.objects.all()
     serializer_class = MusicaSerializer
 
-    filterset_fields = {
-        "titulo": ["exact", "icontains"],
-        "album": ["exact"],
-        "album__artista": ["exact"],
-        "genero": ["exact", "iexact"],
-        "ativa": ["exact"],
-        "duracao_seg": ["exact", "gte", "lte"],
-        "reproducoes": ["exact", "gte", "lte"],
-        "lancamento": ["exact", "gte", "lte", "year"],
-    }
+    filterset_class = MusicaFilter
 
     search_fields = [
         "titulo",
